@@ -1,0 +1,29 @@
+
+.verify-container {
+  max-width: 500px;
+  margin: 100px auto;
+  padding: 35px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  font-family: Arial, sans-serif;
+}
+
+.verify-container h2 {
+  color: #0d3752;
+  margin-bottom: 25px;
+}
+
+.verify-container p {
+  color: #465563;
+  font-size: 16px;
+}
+
+.valid {
+  color: #198754;
+}
+
+.invalid {
+  color: #dc3545;
+}

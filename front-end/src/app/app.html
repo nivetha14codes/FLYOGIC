@@ -1,0 +1,932 @@
+
+<router-outlet></router-outlet>
+
+<div class="all" *ngIf="!isVerifyTicketPage">
+
+  <!-- Navigation -->
+  <nav>
+    <div class="logo">
+      <span>✈️</span>
+      <h2>Flyogic</h2>
+    </div>
+
+    <div class="nav-links">
+      <a href="#"
+         (click)="$event.preventDefault(); openFlights()">
+        Flights
+      </a>
+
+      <a href="#"
+         (click)="$event.preventDefault(); openMyBookings()">
+        Manage Booking
+      </a>
+
+      <a href="#"
+         (click)="$event.preventDefault(); toggleTravelGuidelines()">
+        Travel Guidelines
+      </a>
+
+      <a href="#"
+         (click)="$event.preventDefault(); showAuthForm = true; authMode = 'login'; authError = ''; authMessage = ''">
+        Sign In
+      </a>
+
+      <a href="#"
+         *ngIf="isLoggedIn()"
+         (click)="$event.preventDefault(); logout()">
+        Logout
+      </a>
+
+      <!-- Admin Login remains in the public navbar -->
+      <a href="#"
+         (click)="$event.preventDefault(); openAdminLogin()">
+        Admin Login
+      </a>
+    </div>
+  </nav>
+
+  <!-- Travel Guidelines Popup -->
+  <div class="guidelines-overlay"
+       *ngIf="showTravelGuidelines"
+       (click)="toggleTravelGuidelines()">
+
+    <div class="guidelines-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="guidelines-title"
+         (click)="$event.stopPropagation()">
+
+      <div class="guidelines-modal-header">
+        <div>
+          <h2 id="guidelines-title">Travel Guidelines</h2>
+          <p>Please review these guidelines before your journey.</p>
+        </div>
+
+        <button type="button"
+                class="guidelines-close"
+                aria-label="Close Travel Guidelines"
+                (click)="toggleTravelGuidelines()">
+          &times;
+        </button>
+      </div>
+
+      <div class="guidelines-modal-content">
+        <div class="guideline-card">
+          <h3>📄 Documents &amp; Verification</h3>
+          <ul>
+            <li>Carry a valid government-approved photo ID.</li>
+            <li>For international travel, check passport, visa and destination requirements.</li>
+            <li>Ensure your booking name matches your travel document.</li>
+            <li>Keep your ticket and boarding pass accessible.</li>
+          </ul>
+        </div>
+
+        <div class="guideline-card">
+          <h3>🧳 Baggage Rules</h3>
+          <ul>
+            <li>Check your airline's cabin and check-in baggage allowance.</li>
+            <li>Check restrictions for liquids, batteries and power banks.</li>
+            <li>Do not pack prohibited or dangerous items.</li>
+            <li>Label your checked baggage with your contact details.</li>
+          </ul>
+        </div>
+
+        <div class="guideline-card">
+          <h3>🛡️ Security &amp; Safety</h3>
+          <ul>
+            <li>Follow airport security instructions.</li>
+            <li>Keep your belongings with you.</li>
+            <li>Do not carry prohibited or unattended items for others.</li>
+            <li>Follow airline crew instructions during the journey.</li>
+          </ul>
+        </div>
+
+        <div class="guideline-card">
+          <h3>🕒 Check-in &amp; Boarding</h3>
+          <ul>
+            <li>Arrive at the airport with enough time for check-in and security.</li>
+            <li>Check your airline's check-in deadlines.</li>
+            <li>Verify your boarding gate and boarding time.</li>
+            <li>Follow the airline's instructions for boarding.</li>
+          </ul>
+        </div>
+
+        <p class="demo-payment-note">
+          These are general guidelines. Actual requirements vary by airline,
+          airport and destination. Always verify the latest official rules.
+        </p>
+      </div>
+
+      <div class="guidelines-modal-footer">
+        <button type="button"
+                class="continue-btn"
+                (click)="toggleTravelGuidelines()">
+          Close Guidelines
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Popup -->
+  <div class="auth-overlay" *ngIf="showAdminLoginForm">
+    <div class="auth-box">
+
+      <button type="button"
+              class="auth-close"
+              (click)="closeAdminLogin()">
+        &times;
+      </button>
+
+      <h2>Admin Login</h2>
+      <p>Sign in to manage airline operations</p>
+
+      <form (ngSubmit)="submitAdminLogin()" #adminForm="ngForm">
+        <div>
+          <label>Admin Email</label>
+          <input type="email"
+                 name="adminEmail"
+                 [(ngModel)]="adminEmail"
+                 placeholder="Enter admin email"
+                 required>
+        </div>
+
+        <div>
+          <label>Password</label>
+          <input type="password"
+                 name="adminPassword"
+                 [(ngModel)]="adminPassword"
+                 placeholder="Enter password"
+                 required>
+        </div>
+
+        <p class="error-message" *ngIf="adminLoginError">
+          {{ adminLoginError }}
+        </p>
+
+        <button type="submit"
+                class="continue-btn"
+                [disabled]="adminLoginLoading || adminForm.invalid">
+          {{ adminLoginLoading ? 'Please wait...' : 'Admin Sign In' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login and Register Form -->
+  <div class="auth-overlay" *ngIf="showAuthForm">
+    <div class="auth-box">
+
+      <button type="button"
+              class="auth-close"
+              (click)="showAuthForm = false">
+        &times;
+      </button>
+
+      <h2>{{ authMode === 'login' ? 'Welcome Back!' : 'Create Account' }}</h2>
+
+      <p>
+        {{ authMode === 'login'
+          ? 'Sign in to your Flyogic account'
+          : 'Register for your Flyogic account' }}
+      </p>
+
+      <form (ngSubmit)="submitAuth()" #authForm="ngForm">
+        <div *ngIf="authMode === 'register'">
+          <label>Full Name</label>
+          <input type="text"
+                 name="fullName"
+                 [(ngModel)]="authFullName"
+                 placeholder="Enter your full name"
+                 required>
+        </div>
+
+        <div>
+          <label>Email</label>
+          <input type="email"
+                 name="email"
+                 [(ngModel)]="authEmail"
+                 placeholder="Enter your email"
+                 required>
+        </div>
+
+        <div>
+          <label>Password</label>
+          <input type="password"
+                 name="password"
+                 [(ngModel)]="authPassword"
+                 placeholder="Enter your password"
+                 required
+                 minlength="6">
+        </div>
+
+        <p class="error-message" *ngIf="authError">
+          {{ authError }}
+        </p>
+
+        <p *ngIf="authMessage">{{ authMessage }}</p>
+
+        <button type="submit"
+                class="continue-btn"
+                [disabled]="isAuthLoading || authForm.invalid">
+          {{ isAuthLoading ? 'Please wait...' :
+             authMode === 'login' ? 'Sign In' : 'Register' }}
+        </button>
+      </form>
+
+      <p>
+        {{ authMode === 'login'
+          ? "Don't have an account?"
+          : 'Already have an account?' }}
+
+        <a href="#"
+           (click)="$event.preventDefault();
+                    authMode = authMode === 'login' ? 'register' : 'login';
+                    authError = '';
+                    authMessage = ''">
+          {{ authMode === 'login' ? 'Register' : 'Sign In' }}
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <div class="image"
+       *ngIf="!showMyBookings && !showAdminDashboard">
+    <h2>"Your Journey Begins Here"</h2>
+  </div>
+
+  <!-- Flight Search -->
+  <div class="search-box"
+       id="flight-search"
+       *ngIf="!showMyBookings && !showAdminDashboard">
+
+    <h2>Find Your Flight</h2>
+
+    <div class="search-fields">
+      <div>
+        <label>From</label>
+        <input #fromCity type="text" placeholder="Departure City">
+      </div>
+
+      <div>
+        <label>To</label>
+        <input #toCity type="text" placeholder="Destination City">
+      </div>
+
+      <div>
+        <label>Departure Date</label>
+        <input #departureDate type="date">
+      </div>
+
+      <div>
+        <label>Passengers</label>
+        <input #passengerInput type="number" min="1" value="1">
+      </div>
+
+      <p class="error-message" *ngIf="apiError">{{ apiError }}</p>
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button type="button"
+              (click)="searchFlights(
+                fromCity.value,
+                toCity.value,
+                departureDate.value,
+                passengerInput.value
+              )">
+        Search Flights
+      </button>
+    </div>
+  </div>
+
+  <!-- Available Flights -->
+  <h2 *ngIf="flights.length > 0 && !showMyBookings && !showAdminDashboard">
+    Available Flights
+  </h2>
+
+  <div class="flight-card"
+       *ngFor="let flight of flights"
+       [hidden]="showMyBookings || showAdminDashboard">
+
+    <h3>{{ flight.airlineName }}</h3>
+    <p>Flight Number: {{ flight.flightNumber }}</p>
+    <p>{{ flight.source }} → {{ flight.destination }}</p>
+    <p>Departure: {{ flight.departureTime | date:'medium' }}</p>
+    <p>Arrival: {{ flight.arrivalTime | date:'medium' }}</p>
+    <p>Price: ₹{{ flight.price }}</p>
+    <p>Available Seats: {{ flight.availableseats }}</p>
+    <p>Status: {{ flight.status }}</p>
+
+    <button type="button" (click)="selectFlight(flight)">
+      Select Flight
+    </button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <section class="admin-dashboard"
+           id="admin-dashboard"
+           *ngIf="showAdminDashboard">
+
+          <h2>Admin Dashboard</h2>
+<p>Welcome, Admin!</p>
+
+   
+
+    <nav class="admin-nav">
+      <a href="#admin-dashboard">Dashboard</a>
+      <a href="#admin-flights">Manage Flights</a>
+      <a href="#admin-refunds">Refund Requests</a>
+      <a href="#admin-airlines">Airline Management</a>
+    </nav>
+
+    <!-- Flight Management -->
+    <div class="admin-card"
+         id="admin-flights"
+        >
+
+      <h3>Manage Flights</h3>
+
+      <div class="admin-refund-card" *ngFor="let flight of flights">
+        <p><strong>Flight:</strong> {{ flight.flightNumber }}</p>
+        <p><strong>Airline:</strong> {{ flight.airlineName }}</p>
+        <p><strong>Route:</strong> {{ flight.source }} → {{ flight.destination }}</p>
+        <p><strong>Status:</strong> {{ flight.status }}</p>
+
+        <button type="button"
+                *ngIf="flight.status?.toUpperCase() !== 'CANCELLED'"
+                (click)="cancelFlight(flight.id)">
+          Cancel Flight
+        </button>
+
+        <p *ngIf="flight.status?.toUpperCase() === 'CANCELLED'">
+          This flight is cancelled.
+        </p>
+      </div>
+    </div>
+
+    <!-- Cancellation and Refund Requests -->
+    <div class="admin-card"
+         id="admin-refunds"
+         >
+
+      <h3>Cancellation &amp; Refund Requests</h3>
+
+      <p *ngIf="refundLoading">Loading refund requests...</p>
+      <p *ngIf="refundError" class="error">{{ refundError }}</p>
+
+      <p *ngIf="!refundLoading && !refundError && refundRequests.length === 0">
+        No refund requests found.
+      </p>
+
+      <div class="admin-refund-card" *ngFor="let refund of refundRequests">
+        <p><strong>Refund Reference:</strong> {{ refund.refundReference }}</p>
+        <p><strong>Booking Reference:</strong> {{ refund.bookingReference }}</p>
+        <p><strong>Refund Amount:</strong> ₹{{ refund.refundAmount }}</p>
+        <p><strong>Reason:</strong> {{ refund.refundReason }}</p>
+        <p><strong>Status:</strong> {{ refund.refundStatus || 'STATUS MISSING' }}</p>
+
+        <div class="refund-actions"
+             *ngIf="refund.refundStatus?.toUpperCase() === 'PENDING'">
+
+          <button type="button"
+                  (click)="approveRefund(refund.refundReference)">
+            Approve
+          </button>
+
+          <button type="button"
+                  (click)="rejectRefund(refund.refundReference)">
+            Reject
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Airline Management: kept inside Admin Dashboard -->
+    <div class="admin-card" id="admin-airlines">
+      <h3>Airline Management</h3>
+
+      <p *ngIf="airlineLoading">Loading airlines...</p>
+
+      <p class="error-message" *ngIf="airlineError">
+        {{ airlineError }}
+      </p>
+
+      <p *ngIf="airlineMessage">{{ airlineMessage }}</p>
+
+      <button type="button"
+              (click)="openAddAirlineForm()"
+              [disabled]="airlineLoading">
+        + Add Airline
+      </button>
+
+      <!-- Add / Edit Airline Form -->
+      <div class="airline-form" *ngIf="showAirlineForm">
+        <h4>
+          {{ editingAirlineId === null ? 'Add New Airline' : 'Edit Airline' }}
+        </h4>
+
+        <label>Airline Name</label>
+        <input type="text"
+               name="airlineName"
+               [(ngModel)]="airlineForm.airlineName"
+               placeholder="e.g. Air India">
+
+        <label>Airline Code</label>
+        <input type="text"
+               name="airlineCode"
+               [(ngModel)]="airlineForm.airlineCode"
+               placeholder="e.g. AI">
+
+        <label>Country</label>
+        <input type="text"
+               name="airlineCountry"
+               [(ngModel)]="airlineForm.country"
+               placeholder="Enter country">
+
+        <label>Contact Email</label>
+        <input type="email"
+               name="airlineEmail"
+               [(ngModel)]="airlineForm.contactEmail"
+               placeholder="Enter contact email">
+
+        <div class="refund-actions">
+          <button type="button"
+                  (click)="saveAirline()"
+                  [disabled]="airlineLoading">
+            {{ airlineLoading ? 'Saving...' : 'Save Airline' }}
+          </button>
+
+          <button type="button" (click)="closeAirlineForm()">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Airline List -->
+      <p *ngIf="!airlineLoading && airlines.length === 0">
+        No airlines added yet.
+      </p>
+
+      <div class="admin-refund-card" *ngFor="let airline of airlines">
+        <h4>{{ airline.airlineName }}</h4>
+
+        <p>
+          <strong>Airline Code:</strong>
+          {{ airline.airlineCode }}
+        </p>
+
+        <p>
+          <strong>Country:</strong>
+          {{ airline.country || 'Not specified' }}
+        </p>
+
+        <p>
+          <strong>Contact Email:</strong>
+          {{ airline.contactEmail || 'Not specified' }}
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          {{ airline.active ? 'Active' : 'Inactive' }}
+        </p>
+
+        <div class="refund-actions">
+          <button type="button"
+                  (click)="openEditAirlineForm(airline)">
+            Edit
+          </button>
+
+          <button type="button"
+                  (click)="toggleAirlineStatus(airline)">
+            {{ airline.active ? 'Deactivate' : 'Activate' }}
+          </button>
+
+          <button type="button"
+                  (click)="deleteAirline(airline)">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My Bookings Section -->
+  <section class="my-bookings"
+           id="my-bookings"
+           *ngIf="showMyBookings && !showAdminDashboard">
+
+    <h2>My Bookings</h2>
+    <p>Bookings count: {{ userBookings.length }}</p>
+    <p>View and manage your flight bookings.</p>
+
+    <p *ngIf="bookingLoading">Loading your bookings...</p>
+
+    <p class="error-message" *ngIf="bookingError">
+      {{ bookingError }}
+    </p>
+
+    <p *ngIf="bookingMessage">{{ bookingMessage }}</p>
+
+    <div *ngIf="!bookingLoading && !bookingError && userBookings.length === 0">
+      <p>You have no bookings yet.</p>
+    </div>
+
+    <div class="booking-card" *ngFor="let booking of userBookings">
+      <h3>Booking Reference: {{ booking.bookingReference }}</h3>
+
+      <p>Passenger: {{ booking.passengerName }}</p>
+      <p>Seat: {{ booking.seatNumber }}</p>
+      <p>Amount: ₹{{ booking.totalAmount }}</p>
+      <p>Booking Status: {{ booking.bookingStatus }}</p>
+
+      <!-- Refund Details -->
+      <div class="refund-details"
+           *ngIf="bookingRefunds[booking.bookingReference]?.length">
+
+        <h3>Refund Details</h3>
+
+        <div *ngFor="let refund of bookingRefunds[booking.bookingReference]">
+          <p><strong>Refund Reference:</strong> {{ refund.refundReference }}</p>
+          <p><strong>Refund Amount:</strong> ₹{{ refund.refundAmount }}</p>
+          <p><strong>Reason:</strong> {{ refund.refundReason }}</p>
+          <p><strong>Refund Status:</strong> {{ refund.refundStatus }}</p>
+
+          <p *ngIf="refund.requestDate">
+            <strong>Request Date:</strong>
+            {{ refund.requestDate | date:'medium' }}
+          </p>
+
+          <p *ngIf="refund.processedDate">
+            <strong>Processed Date:</strong>
+            {{ refund.processedDate | date:'medium' }}
+          </p>
+
+          <hr>
+        </div>
+      </div>
+
+      <button type="button"
+              *ngIf="booking.bookingStatus === 'CONFIRMED'"
+              (click)="downloadTicketPdf(booking.bookingReference)">
+        Download Ticket PDF
+      </button>
+
+      <button type="button"
+              *ngIf="booking.bookingStatus === 'CONFIRMED'"
+              (click)="openCancellationPopup(booking.bookingReference)">
+        Cancel Booking
+      </button>
+    </div>
+  </section>
+
+  <!-- Cancellation Reason Popup -->
+  <div class="cancellation-overlay"
+       *ngIf="showCancellationPopup"
+       (click)="closeCancellationPopup()">
+
+    <div class="cancellation-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cancellation-title"
+         (click)="$event.stopPropagation()">
+
+      <div class="cancellation-header">
+        <button type="button"
+                class="cancellation-close"
+                aria-label="Close cancellation popup"
+                (click)="closeCancellationPopup()">
+          &times;
+        </button>
+
+        <div class="cancellation-icon">✈</div>
+        <h2 id="cancellation-title">Cancel Your Booking</h2>
+        <p>We're sorry your travel plans have changed.</p>
+      </div>
+
+      <div class="cancellation-content">
+        <div class="cancellation-booking-reference">
+          <span>Booking Reference</span>
+          <strong>{{ cancellationReference }}</strong>
+        </div>
+
+        <h3>Why are you cancelling?</h3>
+        <p class="cancellation-subtitle">
+          Please select the reason that best describes your situation.
+        </p>
+
+        <div class="cancellation-reasons">
+          <label *ngFor="let reason of cancellationReasons"
+                 class="cancellation-reason"
+                 [class.reason-selected]="selectedCancellationReason === reason">
+
+            <input type="radio"
+                   name="cancellationReason"
+                   [value]="reason"
+                   [(ngModel)]="selectedCancellationReason">
+
+            <span class="reason-radio"></span>
+            <span class="reason-text">{{ reason }}</span>
+          </label>
+        </div>
+
+        <p class="error-message" *ngIf="cancellationError">
+          {{ cancellationError }}
+        </p>
+
+        <p class="cancellation-note">
+          Your request will be sent to the admin for review.
+        </p>
+
+        <div class="cancellation-actions">
+          <button type="button"
+                  class="cancellation-back-btn"
+                  (click)="closeCancellationPopup()">
+            Keep Booking
+          </button>
+
+          <button type="button"
+                  class="cancellation-submit-btn"
+                  [disabled]="!selectedCancellationReason"
+                  (click)="submitCancellationRequest()">
+            Submit Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selected Flight Details -->
+  <div class="selected-flight"
+       *ngIf="selectedFlight && !showBookingDetails && !showMyBookings && !showAdminDashboard">
+
+    <h2>Selected Flight</h2>
+    <p>Airline: {{ selectedFlight.airlineName }}</p>
+    <p>Flight Number: {{ selectedFlight.flightNumber }}</p>
+    <p>Route: {{ selectedFlight.source }} → {{ selectedFlight.destination }}</p>
+    <p>Departure: {{ selectedFlight.departureTime | date:'medium' }}</p>
+    <p>Arrival: {{ selectedFlight.arrivalTime | date:'medium' }}</p>
+    <p>Price: ₹{{ selectedFlight.price }}</p>
+    <p>Available Seats: {{ selectedFlight.availableseats }}</p>
+  </div>
+
+  <!-- Seat Selection -->
+  <div class="seat-selection"
+       *ngIf="selectedFlight && !showBookingDetails && !showMyBookings && !showAdminDashboard">
+
+    <div class="seat-header">
+      <h2>Choose Your Seat</h2>
+      <p>Select your preferred seat for your journey</p>
+    </div>
+
+    <div class="seat-legend">
+      <span><i class="seat-box available"></i> Available</span>
+      <span><i class="seat-box selected"></i> Selected</span>
+      <span><i class="seat-box booked"></i> Booked</span>
+    </div>
+
+    <div class="aircraft">
+      <div class="cockpit">
+        <span>✈ Flight Cabin</span>
+      </div>
+
+      <div class="seat-row" *ngFor="let row of [1, 2, 3, 4, 5]">
+        <span class="row-number">{{ row }}</span>
+
+        <button type="button"
+                *ngFor="let col of ['A', 'B', 'C', 'D', 'E', 'F']"
+                class="seat"
+                [class.selected]="selectedSeats.includes(row + col)"
+                [class.booked]="row === 1 && col === 'C'"
+                [disabled]="row === 1 && col === 'C'"
+                (click)="selectSeat(row + col)">
+          {{ row }}{{ col }}
+        </button>
+      </div>
+    </div>
+
+    <div class="seat-summary">
+      <p>
+        Selected Seat:
+        <strong>
+          {{ selectedSeats.length ? selectedSeats.join(', ') : 'No seat selected' }}
+        </strong>
+      </p>
+
+      <p>
+        Total Ticket Price:
+        <strong>₹{{ selectedFlight.price * selectedSeats.length }}</strong>
+      </p>
+
+      <button type="button"
+              class="continue-btn"
+              [disabled]="selectedSeats.length !== passengerCount"
+              (click)="continueToBooking()">
+        Continue to Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- Booking Details and Passenger Form -->
+  <div class="booking-details"
+       id="manage-booking"
+       *ngIf="showBookingDetails && selectedFlight && !showPaymentPage && !showMyBookings && !showAdminDashboard">
+
+    <h2>Booking Details</h2>
+
+    <p>Flight Number: {{ selectedFlight.flightNumber }}</p>
+    <p>Airline: {{ selectedFlight.airlineName }}</p>
+    <p>From: {{ selectedFlight.source }}</p>
+    <p>To: {{ selectedFlight.destination }}</p>
+    <p>Departure: {{ selectedFlight.departureTime | date:'medium' }}</p>
+    <p>Arrival: {{ selectedFlight.arrivalTime | date:'medium' }}</p>
+    <p>Passengers: {{ passengerCount }}</p>
+    <p>Selected Seats: {{ selectedSeats.join(', ') }}</p>
+    <p>Price per Seat: ₹{{ selectedFlight.price }}</p>
+    <h3>Total Price: ₹{{ selectedFlight.price * passengerCount }}</h3>
+
+    <!-- Passenger Details Form -->
+    <div class="passenger-form">
+      <h3>Passenger Details</h3>
+
+      <div class="passenger-card"
+           *ngFor="let passenger of passengers; let i = index">
+
+        <h4>Passenger {{ i + 1 }}</h4>
+
+        <div>
+          <label [for]="'passengerName' + i">Full Name</label>
+          <input [id]="'passengerName' + i"
+                 type="text"
+                 placeholder="Enter full name"
+                 [(ngModel)]="passenger.name">
+        </div>
+
+        <div>
+          <label [for]="'passengerAge' + i">Age</label>
+          <input [id]="'passengerAge' + i"
+                 type="number"
+                 min="1"
+                 max="120"
+                 placeholder="Enter age"
+                 [(ngModel)]="passenger.age">
+        </div>
+
+        <div>
+          <label [for]="'passengerGender' + i">Gender</label>
+          <select [id]="'passengerGender' + i"
+                  [(ngModel)]="passenger.gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label [for]="'passengerPhone' + i">Phone Number</label>
+          <input [id]="'passengerPhone' + i"
+                 type="tel"
+                 placeholder="Enter phone number"
+                 [(ngModel)]="passenger.phone"
+                 required>
+        </div>
+      </div>
+
+      <!-- Travel Guidelines Acceptance -->
+      <div class="guidelines-acceptance">
+        <input type="checkbox"
+               id="guidelinesAccepted"
+               [(ngModel)]="travelGuidelinesAccepted">
+
+        <label for="guidelinesAccepted">
+          I have read and understood the
+          <a href="#"
+             (click)="$event.preventDefault(); showTravelGuidelines = true">
+            Travel Guidelines
+          </a>
+        </label>
+      </div>
+
+      <p class="error-message" *ngIf="guidelinesError">
+        {{ guidelinesError }}
+      </p>
+
+      <button type="button"
+              class="continue-btn"
+              (click)="proceedToPayment()">
+        Proceed to Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Payment Page -->
+  <div class="payment-page"
+       *ngIf="showPaymentPage && !paymentSuccess && selectedFlight && !showMyBookings && !showAdminDashboard">
+
+    <h2>Secure Payment</h2>
+    <p>Complete your demo payment to continue.</p>
+
+    <div class="payment-summary">
+      <h3>Booking Summary</h3>
+      <p>Flight: {{ selectedFlight.airlineName }} ({{ selectedFlight.flightNumber }})</p>
+      <p>Route: {{ selectedFlight.source }} → {{ selectedFlight.destination }}</p>
+      <p>Seats: {{ selectedSeats.join(', ') }}</p>
+      <p>Passengers: {{ passengerCount }}</p>
+      <h3>Total Amount: ₹{{ selectedFlight.price * passengerCount }}</h3>
+    </div>
+
+    <h3>Select Payment Method</h3>
+
+    <div class="payment-options">
+      <label class="payment-option">
+        <input type="radio"
+               name="paymentMethod"
+               [checked]="selectedPaymentMethod === 'UPI'"
+               (change)="selectPaymentMethod('UPI')">
+        <span>📱 UPI</span>
+      </label>
+
+      <label class="payment-option">
+        <input type="radio"
+               name="paymentMethod"
+               [checked]="selectedPaymentMethod === 'Card'"
+               (change)="selectPaymentMethod('Card')">
+        <span>💳 Debit / Credit Card</span>
+      </label>
+
+      <label class="payment-option">
+        <input type="radio"
+               name="paymentMethod"
+               [checked]="selectedPaymentMethod === 'Net Banking'"
+               (change)="selectPaymentMethod('Net Banking')">
+        <span>🏦 Net Banking</span>
+      </label>
+    </div>
+
+    <p class="demo-payment-note">
+      Demo only: no real payment will be processed.
+      Do not enter real payment credentials.
+    </p>
+
+    <button type="button"
+            class="continue-btn"
+            (click)="payNow()">
+      Pay Now ₹{{ selectedFlight.price * passengerCount }}
+    </button>
+  </div>
+
+  <!-- Booking Confirmation Page -->
+  <div class="payment-success confirmation-page"
+       *ngIf="paymentSuccess && selectedFlight && !showMyBookings && !showAdminDashboard">
+
+    <div class="confirmation-icon">✓</div>
+    <h2>Booking Confirmation</h2>
+
+    <p class="confirmation-message">
+      Your demo payment was successful!
+    </p>
+
+    <p class="booking-id">
+      Booking ID: <strong>{{ bookingId }}</strong>
+    </p>
+
+    <p class="demo-payment-note">
+      Demo confirmation only. No real payment was processed.
+    </p>
+
+    <hr>
+
+    <h3>Flight Details</h3>
+    <p>Airline: {{ selectedFlight.airlineName }}</p>
+    <p>Flight Number: {{ selectedFlight.flightNumber }}</p>
+    <p>Route: {{ selectedFlight.source }} → {{ selectedFlight.destination }}</p>
+    <p>Departure: {{ selectedFlight.departureTime | date:'medium' }}</p>
+    <p>Arrival: {{ selectedFlight.arrivalTime | date:'medium' }}</p>
+
+    <hr>
+
+    <h3>Passenger Details</h3>
+
+    <div *ngFor="let passenger of passengers; let i = index">
+      <h4>Passenger {{ i + 1 }}</h4>
+      <p>Name: {{ passenger.name }}</p>
+      <p>Age: {{ passenger.age }}</p>
+      <p>Gender: {{ passenger.gender }}</p>
+      <p>Phone: {{ passenger.phone }}</p>
+      <p>Seat: {{ selectedSeats[i] }}</p>
+    </div>
+
+    <hr>
+
+    <h3>Payment Details</h3>
+    <p>Payment Method: {{ selectedPaymentMethod }}</p>
+    <p>Payment Status: Demo Successful</p>
+    <h3>Total Amount: ₹{{ selectedFlight.price * passengerCount }}</h3>
+
+    <button type="button"
+            class="continue-btn"
+            (click)="backToHome()">
+      Back to Home
+    </button>
+  </div>
+
+</div>

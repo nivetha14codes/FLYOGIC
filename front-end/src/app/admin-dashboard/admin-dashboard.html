@@ -1,0 +1,457 @@
+
+<div class="admin-page">
+ 
+<aside class="admin-sidebar">
+  <div class="admin-logo">✈ Flyogic Admin</div>
+
+  <div class="admin-links">
+    <a href="#" (click)="selectSection('dashboard', $event)">Dashboard</a>
+    <a href="#" (click)="selectSection('flights', $event)">Manage Flights</a>
+    <a href="#" (click)="selectSection('bookings', $event)">Bookings</a>
+    <a href="#" (click)="selectSection('refunds', $event)">Refund Requests</a>
+    <a href="#" (click)="selectSection('airlines', $event)">Airline Management</a>
+  </div>
+
+  <button class="logout-btn" (click)="logout()">Logout</button>
+</aside>
+
+
+  <main class="admin-content">
+<div *ngIf="activeSection === 'dashboard'">
+  <h1>Welcome to Flyogic Admin</h1>
+  <p>Manage your airline operations from one place.</p>
+</div>
+<!-- Dashboard Summary Cards -->
+<div *ngIf="activeSection === 'dashboard'">
+  <div class="summary-cards">
+  <div class="summary-card flights-summary">
+    <span>✈️</span>
+    <h3>Total Flights</h3>
+    <h2>{{ totalFlights }}</h2>
+  </div>
+
+  <div class="summary-card bookings-summary">
+    <span>🎫</span>
+    <h3>Total Bookings</h3>
+    <h2>{{ totalBookings }}</h2>
+  </div>
+
+  <div class="summary-card refunds-summary">
+    <span>💳</span>
+    <h3>Refund Requests</h3>
+    <h2>{{ totalRefundRequests }}</h2>
+  </div>
+
+  <div class="summary-card airlines-summary">
+    <span>🏢</span>
+    <h3>Total Airlines</h3>
+    <h2>{{ totalAirlines }}</h2>
+  </div>
+</div>
+</div>
+  
+    <section class="section-panel" *ngIf="activeSection !== 'dashboard'">
+      <h2>{{ sectionTitle }}</h2>
+
+      <!-- Manage Flights -->
+      <div *ngIf="activeSection === 'flights'">
+        <div class="flight-actions">
+          <p>Manage your flight schedules here.</p>
+
+          <button
+            type="button"
+            (click)="showAddFlightForm = !showAddFlightForm">
+            {{ showAddFlightForm ? 'Close Form' : '+ Add Flight' }}
+          </button>
+        </div>
+<p *ngIf="flightSuccess" class="success-message">
+  {{ flightSuccess }}
+</p>
+
+<p *ngIf="flightError" class="error-message">
+  {{ flightError }}
+</p>
+
+        <!-- Add / Edit Flight Form -->
+        <form
+          *ngIf="showAddFlightForm"
+          (ngSubmit)="addFlight()">
+
+          <label>Flight Number</label>
+          <input
+            type="text"
+            name="flightNumber"
+            [(ngModel)]="newFlight.flightNumber"
+            required>
+
+          <label>Airline Name</label>
+          <input
+            type="text"
+            name="airlineName"
+            [(ngModel)]="newFlight.airlineName"
+            required>
+
+          <label>Source</label>
+          <input
+            type="text"
+            name="source"
+            [(ngModel)]="newFlight.source"
+            required>
+
+          <label>Destination</label>
+          <input
+            type="text"
+            name="destination"
+            [(ngModel)]="newFlight.destination"
+            required>
+
+          <label>Departure Time</label>
+          <input
+            type="datetime-local"
+            name="departureTime"
+            [(ngModel)]="newFlight.departureTime"
+            required>
+
+          <label>Arrival Time</label>
+          <input
+            type="datetime-local"
+            name="arrivalTime"
+            [(ngModel)]="newFlight.arrivalTime"
+            required>
+
+          <label>Ticket Price</label>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="newFlight.price"
+            min="1"
+            required>
+
+          <label>Available Seats</label>
+          <input
+            type="number"
+            name="availableseats"
+            [(ngModel)]="newFlight.availableseats"
+            min="1"
+            required>
+
+          <button type="submit" [disabled]="flightSaving">
+            {{ flightSaving
+                ? 'Saving...'
+                : (editingFlightId !== null
+                    ? 'Update Flight'
+                    : 'Save Flight') }}
+          </button>
+
+          <button
+            type="button"
+            (click)="showAddFlightForm = false; editingFlightId = null">
+            Cancel
+          </button>
+        </form>
+
+        <!-- Flight Loading -->
+        <p *ngIf="flightLoading">Loading flights...</p>
+
+        <!-- Flight Table -->
+        <div class="flight-table-wrapper">
+          <table *ngIf="!flightLoading && flights.length > 0">
+            <thead>
+              <tr>
+                <th>Flight ID</th>
+                <th>Flight Number</th>
+                <th>Airline</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Price</th>
+                <th>Seats</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let flight of flights">
+                <td>{{ flight.id }}</td>
+                <td>{{ flight.flightNumber }}</td>
+                <td>{{ flight.airlineName }}</td>
+                <td>{{ flight.source }}</td>
+                <td>{{ flight.destination }}</td>
+                <td>{{ flight.departureTime }}</td>
+                <td>{{ flight.arrivalTime }}</td>
+                <td>{{ flight.price }}</td>
+                <td>{{ flight.availableseats }}</td>
+                <td>{{ flight.status }}</td>
+<td>
+  <button
+    type="button"
+    (click)="editFlight(flight)">
+    Edit
+  </button>
+
+  <button
+    type="button"
+    (click)="deleteFlight(flight)">
+    Delete
+  </button>
+</td>
+               
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p *ngIf="!flightLoading && !flightError && flights.length === 0">
+          No flights found. You can add a new flight.
+        </p>
+      </div>
+
+      <!-- Bookings -->
+     
+<!-- Bookings -->
+<div *ngIf="activeSection === 'bookings'">
+
+  <p *ngIf="bookingLoading">Loading bookings...</p>
+
+  <p *ngIf="bookingError" class="error-message">
+    {{ bookingError }}
+  </p>
+
+  <div class="flight-table-wrapper">
+    <table *ngIf="!bookingLoading && bookings.length > 0">
+      <thead>
+        <tr>
+          <th>Booking Reference</th>
+          <th>Passenger Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Flight ID</th>
+          <th>Seat</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Booking Date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let booking of bookings">
+          <td>{{ booking.bookingReference }}</td>
+          <td>{{ booking.passengerName }}</td>
+          <td>{{ booking.passengerEmail }}</td>
+          <td>{{ booking.passengerPhone }}</td>
+          <td>{{ booking.flightId }}</td>
+          <td>{{ booking.seatNumber }}</td>
+          <td>₹{{ booking.totalAmount }}</td>
+          <td>{{ booking.bookingStatus }}</td>
+          <td>{{ booking.bookingDate | date:'medium' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p *ngIf="!bookingLoading && !bookingError && bookings.length === 0">
+    No bookings found.
+  </p>
+
+</div>
+
+
+     
+<!-- Refund Requests -->
+<div *ngIf="activeSection === 'refunds'">
+
+  <p *ngIf="refundSuccess" class="success-message">
+    {{ refundSuccess }}
+  </p>
+
+  <p *ngIf="refundError" class="error-message">
+    {{ refundError }}
+  </p>
+
+  <p *ngIf="refundLoading">Loading refund requests...</p>
+
+  <div class="flight-table-wrapper">
+    <table *ngIf="!refundLoading && refunds.length > 0">
+      <thead>
+        <tr>
+          <th>Refund Reference</th>
+          <th>Booking Reference</th>
+          <th>Refund Amount</th>
+          <th>Reason</th>
+          <th>Refund Type</th>
+          <th>Status</th>
+          <th>Request Date</th>
+          <th>Processed Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let refund of refunds">
+          <td>{{ refund.refundReference }}</td>
+          <td>{{ refund.bookingReference }}</td>
+          <td>₹{{ refund.refundAmount }}</td>
+          <td>{{ refund.refundReason }}</td>
+          <td>{{ refund.refundType }}</td>
+          <td>{{ refund.refundStatus }}</td>
+          <td>{{ refund.requestDate | date:'medium' }}</td>
+          <td>
+            {{ refund.processedDate
+                ? (refund.processedDate | date:'medium')
+                : '-' }}
+          </td>
+
+          <td>
+            <button
+              type="button"
+              *ngIf="refund.refundStatus === 'PENDING'"
+              [disabled]="processingRefundReference !== null"
+              (click)="approveRefund(refund)">
+              {{ processingRefundReference === refund.refundReference
+                  ? 'Processing...'
+                  : 'Approve' }}
+            </button>
+
+            <button
+              type="button"
+              *ngIf="refund.refundStatus === 'PENDING'"
+              [disabled]="processingRefundReference !== null"
+              (click)="rejectRefund(refund)">
+              Reject
+            </button>
+
+            <span *ngIf="refund.refundStatus !== 'PENDING'">
+              {{ refund.refundStatus }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p *ngIf="!refundLoading && !refundError && refunds.length === 0">
+    No refund requests found.
+  </p>
+
+</div>
+<!-- Airline Management -->
+<div *ngIf="activeSection === 'airlines'">
+
+  <div class="flight-actions">
+    <p>Manage airline details and their active status.</p>
+
+    <button type="button" (click)="openAddAirlineForm()">
+      + Add Airline
+    </button>
+  </div>
+
+  <p *ngIf="airlineSuccess" class="success-message">
+    {{ airlineSuccess }}
+  </p>
+
+  <p *ngIf="airlineError" class="error-message">
+    {{ airlineError }}
+  </p>
+
+  <p *ngIf="airlineLoading">Loading airlines...</p>
+
+  <!-- Add / Edit Airline Form -->
+  <form *ngIf="showAirlineForm" (ngSubmit)="saveAirline()">
+
+    <label>Airline Name</label>
+    <input
+      type="text"
+      name="airlineName"
+      [(ngModel)]="newAirline.airlineName"
+      required>
+
+    <label>Airline Code</label>
+    <input
+      type="text"
+      name="airlineCode"
+      [(ngModel)]="newAirline.airlineCode"
+      required>
+
+    <label>Country</label>
+    <input
+      type="text"
+      name="country"
+      [(ngModel)]="newAirline.country"
+      required>
+
+    <label>Contact Email</label>
+    <input
+      type="email"
+      name="contactEmail"
+      [(ngModel)]="newAirline.contactEmail"
+      required>
+
+    <button type="submit" [disabled]="airlineSaving">
+      {{ airlineSaving
+        ? 'Saving...'
+        : (editingAirlineId !== null ? 'Update Airline' : 'Save Airline') }}
+    </button>
+
+    <button type="button" (click)="closeAirlineForm()">
+      Cancel
+    </button>
+  </form>
+
+  <!-- Airlines Table -->
+  <div class="flight-table-wrapper">
+    <table *ngIf="!airlineLoading && airlines.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Airline Name</th>
+          <th>Code</th>
+          <th>Country</th>
+          <th>Contact Email</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let airline of airlines">
+          <td>{{ airline.id }}</td>
+          <td>{{ airline.airlineName }}</td>
+          <td>{{ airline.airlineCode }}</td>
+          <td>{{ airline.country }}</td>
+          <td>{{ airline.contactEmail }}</td>
+          <td>{{ airline.active ? 'Active' : 'Inactive' }}</td>
+
+          <td>
+            <button
+              type="button"
+              (click)="openEditAirlineForm(airline)">
+              Edit
+            </button>
+
+            <button
+              type="button"
+              (click)="toggleAirlineStatus(airline)">
+              {{ airline.active ? 'Deactivate' : 'Activate' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="deleteAirline(airline)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p *ngIf="!airlineLoading && !airlineError && airlines.length === 0">
+    No airlines found. You can add a new airline.
+  </p>
+
+</div>
+    </section>
+  </main>
+</div>

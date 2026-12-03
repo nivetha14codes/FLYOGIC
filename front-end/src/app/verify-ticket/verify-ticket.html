@@ -1,0 +1,13 @@
+<div class="verify-container">
+  <h2>Flyogic Ticket Verification</h2>
+
+  <p *ngIf="loading">Verifying ticket...</p>
+
+  <div *ngIf="!loading">
+    <p><strong>Booking Reference:</strong> {{ bookingReference || 'N/A' }}</p>
+
+    <h3 [class.valid]="valid" [class.invalid]="!valid">
+      {{ message }}
+    </h3>
+  </div>
+</div>
